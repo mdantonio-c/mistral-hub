@@ -1,11 +1,11 @@
-FROM rapydo/backend:2.4
+FROM meteohub/backend-base:2.4
 
 ARG RAPYDO_VERSION
 RUN test -n "$RAPYDO_VERSION"
 
 ARG CURRENT_UID
 RUN test -n "$CURRENT_UID"
-ENV APIUSER developer
+ENV APIUSER=developer
 
 RUN usermod -u $CURRENT_UID $APIUSER
 

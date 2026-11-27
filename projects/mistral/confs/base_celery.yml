@@ -21,7 +21,7 @@ services:
       default:
     volumes:
       # configuration files
-      - ${SUBMODULE_DIR}/do/controller/confs/projects_defaults.yaml:/code/confs/projects_defaults.yaml
+      - ${PROJECT_DIR}/confs/projects_defaults.yaml:/code/confs/projects_defaults.yaml:ro
       - ${PROJECT_DIR}/project_configuration.yaml:/code/confs/extended_project_configuration.yaml
       - ssl_certs:/etc/letsencrypt
       # Vanilla code

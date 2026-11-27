@@ -89,7 +89,7 @@ x-celery-worker: &celery-worker
   image: meteohub/backend:${RAPYDO_VERSION}
   restart: always
   volumes:
-    - ./submodules/do/controller/confs/projects_defaults.yaml:/code/confs/projects_defaults.yaml
+    - ./projects/mistral/confs/projects_defaults.yaml:/code/confs/projects_defaults.yaml:ro
     - ./projects/mistral/project_configuration.yaml:/code/confs/extended_project_configuration.yaml
     - ssl_certs:/etc/letsencrypt
     - ./projects/mistral/backend:/code/mistral
@@ -330,7 +330,7 @@ services:
       - "8080:8080"
     restart: always
     volumes:
-      - ./submodules/do/controller/confs/projects_defaults.yaml:/code/confs/projects_defaults.yaml
+      - ./projects/mistral/confs/projects_defaults.yaml:/code/confs/projects_defaults.yaml:ro
       - ./projects/mistral/project_configuration.yaml:/code/confs/project_configuration.yaml
       - secrets:/secrets
       - ssl_certs:/etc/letsencrypt
@@ -339,8 +339,7 @@ services:
       - ./projects/mistral/backend:/code/no_extended_project
       - ./projects/mistral/project_configuration.yaml:/code/confs/extended_project_configuration.yaml
       - ./projects/mistral/restapi:/usr/local/lib/python3.10/dist-packages/restapi
-      - ./submodules/http-api:/http-api-package
-      - ./submodules/http-api/tests:/code/tests
+      - ./projects/mistral/restapi/test_suite:/code/tests
       - ./projects/mistral/backend/tests:/code/tests/custom
       - ./data/logs:/logs
       - ./projects/mistral/backend/cron:/etc/cron.rapydo
@@ -481,7 +480,7 @@ services:
       driver: json-file
     restart: always
     volumes:
-      - ./submodules/do/controller/confs/projects_defaults.yaml:/code/confs/projects_defaults.yaml
+      - ./projects/mistral/confs/projects_defaults.yaml:/code/confs/projects_defaults.yaml:ro
       - ./projects/mistral/project_configuration.yaml:/code/confs/project_configuration.yaml
       - ssl_certs:/etc/letsencrypt
       - ./projects/mistral/backend:/code/mistral
@@ -578,7 +577,7 @@ services:
       driver: json-file
     restart: always
     volumes:
-      - ./submodules/do/controller/confs/projects_defaults.yaml:/code/confs/projects_defaults.yaml
+      - ./projects/mistral/confs/projects_defaults.yaml:/code/confs/projects_defaults.yaml:ro
       - ./projects/mistral/project_configuration.yaml:/code/confs/project_configuration.yaml
       - ssl_certs:/etc/letsencrypt
       - ./projects/mistral/backend:/code/mistral
@@ -632,7 +631,7 @@ services:
         CURRENT_GID: ${CURRENT_GID}
         CURRENT_UID: ${CURRENT_UID}
         RAPYDO_VERSION: ${RAPYDO_VERSION}
-      context: ./submodules/build-templates/postgres
+      context: ./projects/mistral/builds/postgres
     command:
       - postgres
       - -c
@@ -674,7 +673,7 @@ services:
           'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DEFAULT_DB"',
         ]
       timeout: 20s
-    image: rapydo/postgres:2.4
+    image: meteohub/postgres:${RAPYDO_VERSION}
     logging:
       driver: json-file
     networks:
@@ -694,7 +693,7 @@ services:
         CURRENT_GID: ${CURRENT_GID}
         CURRENT_UID: ${CURRENT_UID}
         RAPYDO_VERSION: ${RAPYDO_VERSION}
-      context: ./submodules/build-templates/rabbitmq
+      context: ./projects/mistral/builds/rabbitmq
     environment:
       ACTIVATE: "1"
       DEFAULT_PASS: ${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD is required}
@@ -713,7 +712,7 @@ services:
       test: ["CMD-SHELL", "rabbitmq-diagnostics status"]
       timeout: 10s
     hostname: rabbit
-    image: rapydo/rabbitmq:2.4
+    image: meteohub/rabbitmq:${RAPYDO_VERSION}
     logging:
       driver: json-file
     networks:
@@ -735,7 +734,7 @@ services:
         CURRENT_GID: ${CURRENT_GID}
         CURRENT_UID: ${CURRENT_UID}
         RAPYDO_VERSION: ${RAPYDO_VERSION}
-      context: ./submodules/build-templates/redis
+      context: ./projects/mistral/builds/redis
     command:
       - redis-server
       - --appendonly
@@ -754,7 +753,7 @@ services:
       test:
         ["CMD-SHELL", 'redis-cli --pass "$$REDIS_PASSWORD" -h 127.0.0.1 ping']
       timeout: 10s
-    image: rapydo/redis:2.4
+    image: meteohub/redis:${RAPYDO_VERSION}
     logging:
       driver: json-file
     networks:
@@ -858,14 +857,14 @@ services:
         CURRENT_GID: ${CURRENT_GID}
         CURRENT_UID: ${CURRENT_UID}
         RAPYDO_VERSION: ${RAPYDO_VERSION}
-      context: ./submodules/build-templates/swaggerui
+      context: ./projects/mistral/builds/swaggerui
     environment:
       ACTIVATE: ${ACTIVATE_SWAGGERUI:-1}
       APP_MODE: ${APP_MODE:?APP_MODE is required}
       BACKEND_PORT: ${BACKEND_PORT:-8080}
       DOMAIN: ${PROJECT_DOMAIN}
       PROJECT_TITLE: ${PROJECT_TITLE:-localhost}
-    image: rapydo/swaggerui:2.4
+    image: meteohub/swaggerui:${RAPYDO_VERSION}
     logging:
       driver: json-file
     ports:
