@@ -1,5 +1,36 @@
 # Mistral Meteo-Hub
 
+## Compose locale
+
+La configurazione locale usa `docker-compose.yml` come base e
+`projects/mistral/confs/development.yml` come override. Configurare `.env`
+a partire da `.env.example`, senza condividere le credenziali:
+
+```bash
+docker compose -f docker-compose.yml -f projects/mistral/confs/development.yml config --quiet
+docker compose -f docker-compose.yml -f projects/mistral/confs/development.yml up -d
+```
+
+Il solo file base non pubblica porte. La configurazione locale non rappresenta
+ancora un deployment gateway o standalone.
+
+NiFi è opzionale e disponibile solo nell'override development. Per avviarlo:
+
+```bash
+mkdir -p data/nifi/{conf,database_repository,flowfile_repository,content_repository,provenance_repository,state,logs,error_flowfiles,amqp_flowfiles,nfs,MER/work_dir} data/arkimet data/seasonal data/subseasonal data/MER
+bin/compose --profile nifi up -d --build nifi
+```
+
+La console è accessibile solo su `http://127.0.0.1:8070/nifi/` (porta
+configurabile con `NIFI_DEV_PORT`): in development non usa TLS né autenticazione.
+Il profilo, non `ACTIVATE_NIFI`, controlla l'inclusione del servizio. Configurare
+in `.env` un `NIFI_SENSITIVE_PROPS_KEY` stabile e le variabili delle integrazioni
+necessarie ai flow. Le directory montate devono essere leggibili e scrivibili
+dall'UID/GID configurato; il comando avvia soltanto NiFi.
+Prima di riutilizzare `data/nifi`, verificare che i flow persistenti non attivino
+ingestion o connessioni esterne indesiderate. L'immagine NiFi dipende ancora da
+`rapydo/backend:2.4` e la prima build può essere lunga.
+
 ## HOWTO Get started
 
 #### Clone the project

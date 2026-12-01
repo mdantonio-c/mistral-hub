@@ -1,32 +1,97 @@
-version: "3.9"
-
 services:
-  nifi:
-    ports:
-      - 8070:8080
-    environment:
-      ACTIVATE: ${ACTIVATE_NIFI}
-      NIFI_WEB_HTTP_HOST: 0.0.0.0
-      NIFI_WEB_HTTP_PORT: 8080
-  strapi:
-    image: harbor-ada.hpc.cineca.it/meteo-hub-staging/meteo-hub-strapi:latest
-    ports:
-      - "1337:1337"
-    environment:
-      START_MODE: develop
-  ui:
-    image: harbor-ada.hpc.cineca.it/meteo-hub-staging/meteo-cms-ui:latest
-    ports:
-      - "4200:4200"
   app:
-    image: harbor-ada.hpc.cineca.it/meteo-hub-production/meteo-hub-ui:latest-pre
     ports:
       - "80:80"
-  archived_forecast_celery:
-    volumes:
-      - ${DATA_DIR}/arkimet:/arkimet/datasets
-      - ${DATA_DIR}/arkimet_conf:/arkimet/config
+
   backend:
+    ports:
+      - "8080:8080"
+
+  nifi:
+    profiles:
+      - nifi
+    build:
+      context: ./projects/mistral/builds/ingestor
+      args:
+        CURRENT_UID: ${CURRENT_UID}
+        CURRENT_GID: ${CURRENT_GID}
+    image: meteohub/nifi:${RAPYDO_VERSION}
+    restart: always
+    ports:
+      - "127.0.0.1:${NIFI_DEV_PORT:-8070}:8080"
+    environment:
+      APP_MODE: development
+      CURRENT_UID: ${CURRENT_UID}
+      CURRENT_GID: ${CURRENT_GID}
+      NIFI_WEB_HTTP_HOST: 0.0.0.0
+      NIFI_WEB_HTTP_PORT: "8080"
+      NIFI_SENSITIVE_PROPS_KEY: ${NIFI_SENSITIVE_PROPS_KEY}
+      ALCHEMY_HOST: ${ALCHEMY_HOST:-sql.dockerized.io}
+      ALCHEMY_PORT: ${ALCHEMY_PORT:-5432}
+      ALCHEMY_USER: ${ALCHEMY_USER:-sqluser}
+      ALCHEMY_PASSWORD: ${ALCHEMY_PASSWORD}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbit.dockerized.io}
+      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      RABBITMQ_USER: ${RABBITMQ_USER:-rabbit}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      NIFI_EMAIL_FOR_ALERT: ${NIFI_EMAIL_FOR_ALERT}
+      NIFI_EMAIL_HEADER: ${NIFI_EMAIL_HEADER}
+      FTP_USER: ${FTP_USER}
+      FTP_PASSWORD_DPC: ${FTP_PASSWORD_DPC}
+      RADAR_FTP_USER: ${RADAR_FTP_USER}
+      RADAR_FTP_PASSWORD: ${RADAR_FTP_PASSWORD}
+      NIFI_DATABASE_URL: ${NIFI_DATABASE_URL}
+      MAX_DAYS_NIFI_DATA: ${MAX_DAYS_NIFI_DATA}
+      MAX_DAYS_NIFI_LOGS: ${MAX_DAYS_NIFI_LOGS}
+      NIFI_ARKIMET_CONFIG_PATH: ${NIFI_ARKIMET_CONFIG_PATH}
+      NIFI_POSTGRES_DRIVER_PATH: ${NIFI_POSTGRES_DRIVER_PATH}
+      NIFI_TEMP_DIR: ${NIFI_TEMP_DIR}
+      ARPAE_QUEUE: ${ARPAE_QUEUE}
+      METEOSENSOR_QUEUE: ${METEOSENSOR_QUEUE}
+      AGGREGATIONS_TRANGES: ${AGGREGATIONS_TRANGES}
+      AGGREGATIONS_DSN: ${AGGREGATIONS_DSN}
+      DHMZ_BASE_URL: ${DHMZ_BASE_URL}
+      DHMZ_USER: ${DHMZ_USER}
+      DHMZ_PASSWORD: ${DHMZ_PASSWORD}
+      SSL_TRUSTORE_FILENAME: ${SSL_TRUSTORE_FILENAME}
+      S3_HOST: ${S3_HOST}
+      S3_KEY_ID: ${S3_KEY_ID}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
     volumes:
-      - ${DATA_DIR}/arkimet:/arkimet/datasets
-      - ${DATA_DIR}/arkimet_conf:/arkimet/config
+      - ./projects/mistral/nifi/scripts:/home/nifi/ingest
+      - ./data/arkimet:/arkimet/datasets
+      - ./data/nifi/conf:/opt/nifi/nifi-current/conf
+      - ./data/nifi/database_repository:/opt/nifi/nifi-current/database_repository
+      - ./data/nifi/flowfile_repository:/opt/nifi/nifi-current/flowfile_repository
+      - ./data/nifi/content_repository:/opt/nifi/nifi-current/content_repository
+      - ./data/nifi/provenance_repository:/opt/nifi/nifi-current/provenance_repository
+      - ./data/nifi/state:/opt/nifi/nifi-current/state
+      - ./data/nifi/logs:/opt/nifi/nifi-current/logs
+      - ./data/nifi/error_flowfiles:/opt/nifi/nifi_error_flowfile
+      - ./data/nifi/amqp_flowfiles:/opt/nifi/nifi_ok_flowfile
+      - ./data/nifi/nfs:/opt/nifi/nfs
+      - ./data/seasonal:/opt/nifi/seasonal_grib
+      - ./data/subseasonal:/opt/nifi/subseasonal_grib
+      - ./data/MER:/opt/nifi/MER/netcdf_extraction
+      - ./data/nifi/MER/work_dir:/opt/nifi/MER/work_dir
+
+  postgres:
+    ports:
+      - "5432:5432"
+
+  rabbit:
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  strapi:
+    ports:
+      - "1337:1337"
+
+  swaggerui:
+    ports:
+      - "${SWAGGERUI_PORT:-7777}:8080"
+
+  ui:
+    ports:
+      - "${UI_PORT:-4200}:4200"

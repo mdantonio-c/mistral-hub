@@ -114,8 +114,6 @@ services:
     environment:
       ACTIVATE: "1"
     image: harbor-ada.hpc.cineca.it/meteo-hub-production/meteo-hub-ui:latest-pre
-    ports:
-      - "80:80"
 
   archived_forecast_celery:
     <<: *celery-worker
@@ -326,8 +324,6 @@ services:
       default:
         aliases:
           - apiserver.dockerized.io
-    ports:
-      - "8080:8080"
     restart: always
     volumes:
       - ./projects/mistral/confs/projects_defaults.yaml:/code/confs/projects_defaults.yaml:ro
@@ -680,8 +676,6 @@ services:
       default:
         aliases:
           - sql.dockerized.io
-    ports:
-      - "5432:5432"
     restart: always
     volumes:
       - sqldata:/var/lib/postgresql
@@ -719,9 +713,6 @@ services:
       default:
         aliases:
           - rabbit.dockerized.io
-    ports:
-      - "5672:5672"
-      - "15672:15672"
     restart: always
     volumes:
       - rabbitdata:/var/lib/rabbitmq
@@ -808,8 +799,6 @@ services:
         ]
       timeout: 10s
     image: harbor-ada.hpc.cineca.it/meteo-hub-staging/meteo-hub-strapi:latest
-    ports:
-      - "1337:1337"
     restart: unless-stopped
     volumes:
       - ./data/strapi/uploads:/opt/app/public/uploads
@@ -867,8 +856,6 @@ services:
     image: meteohub/swaggerui:${RAPYDO_VERSION}
     logging:
       driver: json-file
-    ports:
-      - "${SWAGGERUI_PORT:-7777}:8080"
     volumes:
       - ssl_certs:/etc/letsencrypt
   ui:
@@ -876,8 +863,6 @@ services:
       ACTIVATE: ${ACTIVATE_UI:-1}
       PORT: "4200"
     image: harbor-ada.hpc.cineca.it/meteo-hub-staging/meteo-cms-ui:latest
-    ports:
-      - "${UI_PORT:-4200}:4200"
     restart: unless-stopped
 
 volumes:
