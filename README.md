@@ -57,6 +57,19 @@ la configurazione non sarà completata e validata.** Il router presuppone che
 il bastion sovrascriva `Host`, `X-Forwarded-For` e `X-Forwarded-Proto`, e che
 nessun altro client possa accedere alle porte private.
 
+Il contesto `projects/mistral/builds/proxy` contiene una copia del proxy
+NGINX da adattare alle topologie production. Per costruire l'immagine, dopo
+aver configurato `RAPYDO_VERSION`, `CURRENT_UID` e `CURRENT_GID` in `.env`:
+
+```bash
+docker compose build proxy
+```
+
+Con `RAPYDO_VERSION=2.4` il risultato è `meteohub/proxy:2.4`. Il servizio
+`proxy` è riservato alla build e non viene avviato nel deployment dev
+ordinario. La sua configurazione e il suo entrypoint originali non sono ancora
+integrati né validati per gateway o standalone: non avviarlo in produzione.
+
 NiFi è opzionale e disponibile solo nell'override development. Per avviarlo:
 
 ```bash

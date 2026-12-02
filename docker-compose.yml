@@ -110,6 +110,18 @@ networks:
     ipam: {}
     name: mistral_compose_default
 services:
+  # Build-only until the production proxy entrypoint and configuration are adapted.
+  proxy:
+    profiles:
+      - proxy-build
+    build:
+      context: ./projects/mistral/builds/proxy
+      args:
+        CURRENT_UID: ${CURRENT_UID}
+        CURRENT_GID: ${CURRENT_GID}
+        RAPYDO_VERSION: ${RAPYDO_VERSION}
+    image: meteohub/proxy:${RAPYDO_VERSION}
+
   app:
     environment:
       ACTIVATE: "1"
