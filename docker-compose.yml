@@ -96,11 +96,11 @@ x-celery-worker: &celery-worker
     - ./projects/mistral/backend:/code/no_extended_project
     - ./projects/mistral/project_configuration.yaml:/code/confs/project_configuration.yaml
     - ./projects/mistral/restapi:/usr/local/lib/python3.10/dist-packages/restapi
-    - ./data/logs:/logs
-    - ./data/user_repo:/data
-    - ./data/opendata:/opendata
-    - ./data/arkimet:/arkimet/datasets
-    - ./data/arkimet_conf:/arkimet/config
+    - ${METEO_DATA_DIR:-./data}/logs:/logs
+    - ${METEO_DATA_DIR:-./data}/user_repo:/data
+    - ${METEO_DATA_DIR:-./data}/opendata:/opendata
+    - ${METEO_DATA_DIR:-./data}/arkimet:/arkimet/datasets
+    - ${METEO_DATA_DIR:-./data}/arkimet_conf:/arkimet/config
   working_dir: /code
 
 networks:
@@ -337,14 +337,14 @@ services:
       - ./projects/mistral/restapi:/usr/local/lib/python3.10/dist-packages/restapi
       - ./projects/mistral/restapi/test_suite:/code/tests
       - ./projects/mistral/backend/tests:/code/tests/custom
-      - ./data/logs:/logs
+      - ${METEO_DATA_DIR:-./data}/logs:/logs
       - ./projects/mistral/backend/cron:/etc/cron.rapydo
-      - ./data/uploads:/uploads
-      - ./data/user_repo:/data
-      - ./data/opendata:/opendata
+      - ${METEO_DATA_DIR:-./data}/uploads:/uploads
+      - ${METEO_DATA_DIR:-./data}/user_repo:/data
+      - ${METEO_DATA_DIR:-./data}/opendata:/opendata
       - ./projects/mistral/scripts:/scripts
-      - ./data/arkimet:/arkimet/datasets
-      - ./data/arkimet_conf:/arkimet/config
+      - ${METEO_DATA_DIR:-./data}/arkimet:/arkimet/datasets
+      - ${METEO_DATA_DIR:-./data}/arkimet_conf:/arkimet/config
 
   celery:
     build:
@@ -483,10 +483,10 @@ services:
       - ./projects/mistral/backend:/code/no_extended_project
       - ./projects/mistral/project_configuration.yaml:/code/confs/extended_project_configuration.yaml
       - ./projects/mistral/restapi:/usr/local/lib/python3.10/dist-packages/restapi
-      - ./data/logs:/logs
-      - ./data/uploads:/uploads
-      - ./data/user_repo:/data
-      - ./data/opendata:/opendata
+      - ${METEO_DATA_DIR:-./data}/logs:/logs
+      - ${METEO_DATA_DIR:-./data}/uploads:/uploads
+      - ${METEO_DATA_DIR:-./data}/user_repo:/data
+      - ${METEO_DATA_DIR:-./data}/opendata:/opendata
     working_dir: /code
 
   celerybeat:
@@ -580,7 +580,7 @@ services:
       - ./projects/mistral/backend:/code/no_extended_project
       - ./projects/mistral/project_configuration.yaml:/code/confs/extended_project_configuration.yaml
       - ./projects/mistral/restapi:/usr/local/lib/python3.10/dist-packages/restapi
-      - ./data/logs:/logs
+      - ${METEO_DATA_DIR:-./data}/logs:/logs
     working_dir: /code
 
   operational_forecast_celery:
@@ -679,7 +679,7 @@ services:
     restart: always
     volumes:
       - sqldata:/var/lib/postgresql
-      - ./data/backup:/backup
+      - ${METEO_DATA_DIR:-./data}/backup:/backup
 
   rabbit:
     build:
@@ -717,7 +717,7 @@ services:
     volumes:
       - rabbitdata:/var/lib/rabbitmq
       - ssl_certs:/ssl
-      - ./data/backup:/backup
+      - ${METEO_DATA_DIR:-./data}/backup:/backup
 
   redis:
     build:
@@ -754,7 +754,7 @@ services:
     restart: always
     volumes:
       - redisdata:/data
-      - ./data/backup:/backup
+      - ${METEO_DATA_DIR:-./data}/backup:/backup
 
   strapi:
     depends_on:
@@ -801,7 +801,7 @@ services:
     image: harbor-ada.hpc.cineca.it/meteo-hub-staging/meteo-hub-strapi:latest
     restart: unless-stopped
     volumes:
-      - ./data/strapi/uploads:/opt/app/public/uploads
+      - ${METEO_DATA_DIR:-./data}/strapi/uploads:/opt/app/public/uploads
 
   strapiDB:
     container_name: strapiDB
@@ -838,7 +838,7 @@ services:
     platform: linux/amd64
     restart: unless-stopped
     volumes:
-      - ./data/strapi/database:/var/lib/postgresql/data
+      - ${METEO_DATA_DIR:-./data}/strapi/database:/var/lib/postgresql/data
 
   swaggerui:
     build:

@@ -1,0 +1,149 @@
+# This configuration is incomplete. In particular, existing backend and worker
+# bind mounts, TLS, routing, logging and analytics still need to be migrated.
+x-meteohub-unimplemented: ${METEOHUB_INCOMPLETE_DEPLOYMENT:?Production deployment overrides are not implemented}
+
+services:
+  app:
+    image: ${APP_IMAGE:?APP_IMAGE is required}
+
+  backend:
+    environment:
+      APP_MODE: production
+
+  celery:
+    environment:
+      APP_MODE: production
+
+  celerybeat:
+    environment:
+      APP_MODE: production
+
+  archived_forecast_celery:
+    environment:
+      APP_MODE: production
+
+  archived_observed_celery:
+    environment:
+      APP_MODE: production
+
+  operational_forecast_celery:
+    environment:
+      APP_MODE: production
+
+  operational_observed_celery:
+    environment:
+      APP_MODE: production
+
+  strapi:
+    image: ${STRAPI_IMAGE:?STRAPI_IMAGE is required}
+
+  strapiDB:
+    container_name: ${METEO_RESOURCE_PREFIX:?METEO_RESOURCE_PREFIX is required}-strapi-db
+
+  ui:
+    image: ${UI_IMAGE:?UI_IMAGE is required}
+
+  swaggerui:
+    environment:
+      APP_MODE: production
+
+  nifi:
+    build:
+      context: ./projects/mistral/builds/ingestor
+      args:
+        CURRENT_UID: ${CURRENT_UID}
+        CURRENT_GID: ${CURRENT_GID}
+    image: meteohub/nifi:${RAPYDO_VERSION}
+    restart: always
+    environment:
+      APP_MODE: production
+      CURRENT_UID: ${CURRENT_UID}
+      CURRENT_GID: ${CURRENT_GID}
+      NIFI_SENSITIVE_PROPS_KEY: ${NIFI_SENSITIVE_PROPS_KEY:?NIFI_SENSITIVE_PROPS_KEY is required}
+      SINGLE_USER_CREDENTIALS_USERNAME: ${NIFI_USERNAME:?NIFI_USERNAME is required}
+      SINGLE_USER_CREDENTIALS_PASSWORD: ${NIFI_PASSWORD:?NIFI_PASSWORD is required}
+      NIFI_SECURITY_USER_LOGIN_IDENTITY_PROVIDER: single-user-provider
+      NIFI_SECURITY_USER_AUTHORIZER: single-user-authorizer
+      NIFI_WEB_PROXY_HOST: ${NIFI_WEB_PROXY_HOST:?NIFI_WEB_PROXY_HOST is required}
+      NIFI_WEB_HTTPS_HOST: 0.0.0.0
+      NIFI_WEB_HTTPS_PORT: "8443"
+      AUTH: tls
+      KEYSTORE_PATH: /ssl/keystore.p12
+      KEYSTORE_TYPE: PKCS12
+      KEYSTORE_PASSWORD: ${NIFI_KEYSTORE_PASSWORD:?NIFI_KEYSTORE_PASSWORD is required}
+      TRUSTSTORE_PATH: /ssl/keystore.p12
+      TRUSTSTORE_TYPE: PKCS12
+      TRUSTSTORE_PASSWORD: ${NIFI_KEYSTORE_PASSWORD:?NIFI_KEYSTORE_PASSWORD is required}
+      ALCHEMY_HOST: ${ALCHEMY_HOST:-sql.dockerized.io}
+      ALCHEMY_PORT: ${ALCHEMY_PORT:-5432}
+      ALCHEMY_USER: ${ALCHEMY_USER:-sqluser}
+      ALCHEMY_PASSWORD: ${ALCHEMY_PASSWORD:?ALCHEMY_PASSWORD is required}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbit.dockerized.io}
+      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      RABBITMQ_USER: ${RABBITMQ_USER:-rabbit}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD is required}
+      NIFI_EMAIL_FOR_ALERT: ${NIFI_EMAIL_FOR_ALERT}
+      NIFI_EMAIL_HEADER: ${NIFI_EMAIL_HEADER}
+      FTP_USER: ${FTP_USER}
+      FTP_PASSWORD_DPC: ${FTP_PASSWORD_DPC}
+      RADAR_FTP_USER: ${RADAR_FTP_USER}
+      RADAR_FTP_PASSWORD: ${RADAR_FTP_PASSWORD}
+      NIFI_DATABASE_URL: ${NIFI_DATABASE_URL}
+      MAX_DAYS_NIFI_DATA: ${MAX_DAYS_NIFI_DATA}
+      MAX_DAYS_NIFI_LOGS: ${MAX_DAYS_NIFI_LOGS}
+      NIFI_ARKIMET_CONFIG_PATH: ${NIFI_ARKIMET_CONFIG_PATH}
+      NIFI_POSTGRES_DRIVER_PATH: ${NIFI_POSTGRES_DRIVER_PATH}
+      NIFI_TEMP_DIR: ${NIFI_TEMP_DIR}
+      ARPAE_QUEUE: ${ARPAE_QUEUE}
+      METEOSENSOR_QUEUE: ${METEOSENSOR_QUEUE}
+      AGGREGATIONS_TRANGES: ${AGGREGATIONS_TRANGES}
+      AGGREGATIONS_DSN: ${AGGREGATIONS_DSN}
+      DHMZ_BASE_URL: ${DHMZ_BASE_URL}
+      DHMZ_USER: ${DHMZ_USER}
+      DHMZ_PASSWORD: ${DHMZ_PASSWORD}
+      SSL_TRUSTORE_FILENAME: ${SSL_TRUSTORE_FILENAME}
+      S3_HOST: ${S3_HOST}
+      S3_KEY_ID: ${S3_KEY_ID}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+    volumes:
+      - ./projects/mistral/nifi/scripts:/home/nifi/ingest
+      - ${METEO_DATA_DIR:?METEO_DATA_DIR is required}/arkimet:/arkimet/datasets
+      - ${METEO_DATA_DIR}/nifi/conf:/opt/nifi/nifi-current/conf
+      - ${METEO_DATA_DIR}/nifi/database_repository:/opt/nifi/nifi-current/database_repository
+      - ${METEO_DATA_DIR}/nifi/flowfile_repository:/opt/nifi/nifi-current/flowfile_repository
+      - ${METEO_DATA_DIR}/nifi/content_repository:/opt/nifi/nifi-current/content_repository
+      - ${METEO_DATA_DIR}/nifi/provenance_repository:/opt/nifi/nifi-current/provenance_repository
+      - ${METEO_DATA_DIR}/nifi/state:/opt/nifi/nifi-current/state
+      - ${METEO_DATA_DIR}/nifi/logs:/opt/nifi/nifi-current/logs
+      - ${METEO_DATA_DIR}/nifi/error_flowfiles:/opt/nifi/nifi_error_flowfile
+      - ${METEO_DATA_DIR}/nifi/amqp_flowfiles:/opt/nifi/nifi_ok_flowfile
+      - ${METEO_DATA_DIR}/nifi/nfs:/opt/nifi/nfs
+      - ${METEO_DATA_DIR}/seasonal:/opt/nifi/seasonal_grib
+      - ${METEO_DATA_DIR}/subseasonal:/opt/nifi/subseasonal_grib
+      - ${METEO_DATA_DIR}/MER:/opt/nifi/MER/netcdf_extraction
+      - ${METEO_DATA_DIR}/nifi/MER/work_dir:/opt/nifi/MER/work_dir
+      - ssl_certs:/ssl
+      - type: bind
+        source: ${NIFI_CERTS_DIR:?NIFI_CERTS_DIR is required}
+        target: /ssl/real
+        read_only: true
+        bind:
+          create_host_path: false
+
+networks:
+  default:
+    name: ${METEO_RESOURCE_PREFIX:?METEO_RESOURCE_PREFIX is required}-network
+
+volumes:
+  data_imports:
+    name: ${METEO_RESOURCE_PREFIX}-data-imports
+  rabbitdata:
+    name: ${METEO_RESOURCE_PREFIX}-rabbitdata
+  redisdata:
+    name: ${METEO_RESOURCE_PREFIX}-redisdata
+  secrets:
+    name: ${METEO_RESOURCE_PREFIX}-secrets
+  sqldata:
+    name: ${METEO_RESOURCE_PREFIX}-sqldata
+  ssl_certs:
+    name: ${METEO_RESOURCE_PREFIX}-ssl-certs

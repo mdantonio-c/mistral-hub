@@ -1,0 +1,5 @@
+# Placeholder for the private router, bastion access and gateway-specific
+# ports, TLS and forwarded-header configuration. Do not use this file to deploy.
+x-meteohub-unimplemented: ${METEOHUB_INCOMPLETE_DEPLOYMENT:?Gateway deployment override is not implemented}
+
+services: {}

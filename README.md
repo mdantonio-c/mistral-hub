@@ -14,12 +14,53 @@ docker compose -f docker-compose.yml -f projects/mistral/confs/development.yml u
 Il solo file base non pubblica porte. La configurazione locale non rappresenta
 ancora un deployment gateway o standalone.
 
+### Struttura dei deployment prevista
+
+La topologia e l'istanza sono due scelte distinte:
+
+| Topologia   | File Compose, nell'ordine previsto                                          |
+| ----------- | --------------------------------------------------------------------------- |
+| Development | `docker-compose.yml`, `confs/development.yml`                               |
+| Gateway     | `docker-compose.yml`, `confs/production-common.yml`, `confs/gateway.yml`    |
+| Standalone  | `docker-compose.yml`, `confs/production-common.yml`, `confs/standalone.yml` |
+
+I percorsi `confs/` nella tabella sono relativi a `projects/mistral/`. Le
+istanze preprod e production useranno file di ambiente separati per domini,
+immagini, porte e dati persistenti; non saranno profili Compose. I file
+`pre-production.yml` e `production.yml` restano riferimenti per la vecchia
+infrastruttura standalone.
+
+**Gateway e standalone non sono ancora implementati.** L'override comune
+introduce parte della configurazione production, incluso NiFi obbligatorio,
+ma gli override interrompono la risoluzione di Compose: non impostare
+`METEOHUB_INCOMPLETE_DEPLOYMENT` e non usarli per avviare servizi. Anche
+`bin/compose` continua a supportare esclusivamente `dev`. Prima di abilitarli
+occorre migrare e validare servizi, routing, certificati e volumi esistenti.
+NiFi sarà richiesto in entrambe le topologie production e opzionale in dev.
+
+Per la futura installazione preprod da zero, `METEO_DATA_DIR` seleziona la
+directory dei dati applicativi e `METEO_RESOURCE_PREFIX` distingue rete,
+volumi Docker e container del database Strapi da quelli delle installazioni
+esistenti. Devono essere nuovi e dedicati alla VM di prova: i volumi nominati
+non vengono migrati automaticamente e un prefisso già utilizzato può far
+riutilizzare dati esistenti. La configurazione comune richiede inoltre
+`NIFI_CERTS_DIR` con `fullchain1.pem` e `privkey1.pem`, le credenziali NiFi e
+`NIFI_WEB_PROXY_HOST`; questi valori e i segreti vanno forniti sulla VM, non
+committati. Il montaggio dei certificati è di sola lettura.
+
+Il solo isolamento dei dati non rende avviabile la topologia gateway: mancano
+ancora il router HTTP privato, Swagger dietro gateway, TLS AMQP, Matomo e
+logging, oltre alla configurazione del bastion e alle verifiche end-to-end.
+
 NiFi è opzionale e disponibile solo nell'override development. Per avviarlo:
 
 ```bash
 mkdir -p data/nifi/{conf,database_repository,flowfile_repository,content_repository,provenance_repository,state,logs,error_flowfiles,amqp_flowfiles,nfs,MER/work_dir} data/arkimet data/seasonal data/subseasonal data/MER
 bin/compose --profile nifi up -d --build nifi
 ```
+
+Se `METEO_DATA_DIR` è impostata, preparare invece le directory sotto quel
+percorso.
 
 La console è accessibile solo su `http://127.0.0.1:8070/nifi/` (porta
 configurabile con `NIFI_DEV_PORT`): in development non usa TLS né autenticazione.

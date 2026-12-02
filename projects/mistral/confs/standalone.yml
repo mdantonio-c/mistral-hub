@@ -1,0 +1,5 @@
+# Placeholder for the public TLS proxy and standalone-specific ports,
+# certificates and fail2ban. Do not use this file to deploy.
+x-meteohub-unimplemented: ${METEOHUB_INCOMPLETE_DEPLOYMENT:?Standalone deployment override is not implemented}
+
+services: {}
