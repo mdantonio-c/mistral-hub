@@ -51,26 +51,27 @@ ENV DHPARAM=/etc/letsencrypt/dhparam.pem
 
 RUN mkdir -p $CERTDIR/$CERTSUBDIR
 
-COPY nginx.conf /etc/nginx/nginx.conf
-COPY confs /etc/nginx/sites-enabled-templates
+COPY proxy/nginx.conf /etc/nginx/nginx.conf
+COPY proxy/confs /etc/nginx/sites-enabled-templates
 
-COPY create_ssl_certificate.sh /usr/local/bin/updatecertificates
-COPY maintenance.html /usr/share/nginx/html/maintenance.html
-COPY 404.html /usr/share/nginx/html/custom_404.html
-COPY 502.html /usr/share/nginx/html/custom_502.html
-COPY 504.html /usr/share/nginx/html/custom_504.html
-COPY errors.css /usr/share/nginx/html/errors.css
-COPY giphy.gif /usr/share/nginx/html/giphy.gif
+COPY proxy/create_ssl_certificate.sh /usr/local/bin/updatecertificates
+COPY proxy/maintenance.html /usr/share/nginx/html/maintenance.html
+COPY proxy/404.html /usr/share/nginx/html/custom_404.html
+COPY proxy/502.html /usr/share/nginx/html/custom_502.html
+COPY proxy/504.html /usr/share/nginx/html/custom_504.html
+COPY proxy/errors.css /usr/share/nginx/html/errors.css
+COPY proxy/giphy.gif /usr/share/nginx/html/giphy.gif
 RUN chmod +r /usr/share/nginx/html/*
 
-COPY ./docker-entrypoint.sh /usr/local/bin/docker-entrypoint
-COPY ./docker-entrypoint-maintenance.sh /usr/local/bin/docker-entrypoint-maintenanance
+COPY proxy//docker-entrypoint.sh /usr/local/bin/docker-entrypoint
+COPY proxy//docker-entrypoint-maintenance.sh /usr/local/bin/docker-entrypoint-maintenanance
 
 RUN groupmod -og $CURRENT_GID nginx && usermod -u $CURRENT_UID nginx
 
 ENTRYPOINT ["/sbin/tini", "/usr/local/bin/docker-entrypoint"]
 CMD ["proxy"]
 
-COPY --chmod=740 reload-proxy.sh /usr/local/bin/reload
-COPY banner.sh print_versions.sh /etc/
+COPY --chmod=740 proxy/reload-proxy.sh /usr/local/bin/reload
+COPY common/banner.sh /etc/banner.sh
+COPY proxy/print_versions.sh /etc/print_versions.sh
 RUN echo '/bin/ash /etc/banner.sh' >> ~/.bashrc

@@ -11,9 +11,10 @@ RUN sed -i 's|http://deb.debian.org/debian-security|http://archive.debian.org/de
     && apt-get dist-upgrade --yes -qq \
     && apt-get autoremove --yes && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-COPY --chmod=740 reload-redis.sh /usr/local/bin/reload
-COPY --chmod=740 ./fix_user.sh /fix_user.sh
+COPY --chmod=740 redis/reload-redis.sh /usr/local/bin/reload
+COPY --chmod=740 redis/fix_user.sh /fix_user.sh
 
 RUN sed -i '3iif [ `id -u` -eq 0 ] ; then /fix_user.sh; fi' /usr/local/bin/docker-entrypoint.sh
-COPY banner.sh print_versions.sh /etc/
+COPY common/banner.sh /etc/banner.sh
+COPY redis/print_versions.sh /etc/print_versions.sh
 RUN echo '/bin/bash /etc/banner.sh' >> /etc/bash.bashrc

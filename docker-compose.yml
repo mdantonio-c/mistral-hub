@@ -115,7 +115,8 @@ services:
     profiles:
       - proxy-build
     build:
-      context: ./projects/mistral/builds/proxy
+      context: ./projects/mistral/builds
+      dockerfile: proxy/Dockerfile
       args:
         CURRENT_UID: ${CURRENT_UID}
         CURRENT_GID: ${CURRENT_GID}
@@ -635,11 +636,12 @@ services:
 
   postgres:
     build:
+      context: ./projects/mistral/builds
+      dockerfile: postgres/Dockerfile
       args:
         CURRENT_GID: ${CURRENT_GID}
         CURRENT_UID: ${CURRENT_UID}
         RAPYDO_VERSION: ${RAPYDO_VERSION}
-      context: ./projects/mistral/builds/postgres
     command:
       - postgres
       - -c
@@ -695,11 +697,12 @@ services:
 
   rabbit:
     build:
+      context: ./projects/mistral/builds
+      dockerfile: rabbitmq/Dockerfile
       args:
         CURRENT_GID: ${CURRENT_GID}
         CURRENT_UID: ${CURRENT_UID}
         RAPYDO_VERSION: ${RAPYDO_VERSION}
-      context: ./projects/mistral/builds/rabbitmq
     environment:
       ACTIVATE: "1"
       DEFAULT_PASS: ${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD is required}
@@ -733,11 +736,12 @@ services:
 
   redis:
     build:
+      context: ./projects/mistral/builds
+      dockerfile: redis/Dockerfile
       args:
         CURRENT_GID: ${CURRENT_GID}
         CURRENT_UID: ${CURRENT_UID}
         RAPYDO_VERSION: ${RAPYDO_VERSION}
-      context: ./projects/mistral/builds/redis
     command:
       - redis-server
       - --appendonly
@@ -854,11 +858,12 @@ services:
 
   swaggerui:
     build:
+      context: ./projects/mistral/builds
+      dockerfile: swaggerui/Dockerfile
       args:
         CURRENT_GID: ${CURRENT_GID}
         CURRENT_UID: ${CURRENT_UID}
         RAPYDO_VERSION: ${RAPYDO_VERSION}
-      context: ./projects/mistral/builds/swaggerui
     environment:
       ACTIVATE: ${ACTIVATE_SWAGGERUI:-1}
       APP_MODE: ${APP_MODE:?APP_MODE is required}

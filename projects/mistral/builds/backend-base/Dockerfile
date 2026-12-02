@@ -1,7 +1,7 @@
 FROM ubuntu:22.04
 
-ARG RAPYDO_VERSION
-RUN test -n "$RAPYDO_VERSION"
+ARG BUILD_VERSION
+RUN test -n "$BUILD_VERSION"
 ARG CURRENT_UID
 RUN test -n "$CURRENT_UID"
 ARG CURRENT_GID
@@ -42,10 +42,10 @@ RUN echo "tzdata tzdata/Areas select Etc" > /tmp/preseed.txt; \
      && rm get-pip.py \
      && apt-get autoremove --yes && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt /tmp/requirements.txt
+COPY backend-base/requirements.txt /tmp/requirements.txt
 RUN pip3 install --upgrade --no-cache-dir -r /tmp/requirements.txt \
     && pip3 install --upgrade --no-cache-dir \
-    "rapydo_http[dev] @ git+https://github.com/rapydo/http-api.git@${RAPYDO_VERSION}"
+    "rapydo_http[dev] @ git+https://github.com/rapydo/http-api.git@${BUILD_VERSION}"
 
 RUN useradd \
     -r -M -d /home/$APIUSER -s /bin/bash -p ! \
@@ -56,8 +56,8 @@ RUN useradd \
 
 # GUNICORN
 ENV GUNICORN_CONF=/tmp/gunicorn_conf.py
-COPY gunicorn_conf.py ${GUNICORN_CONF}
-COPY --chmod=740 launch_gunicorn.sh /usr/local/bin/mygunicorn
+COPY backend-base/gunicorn_conf.py ${GUNICORN_CONF}
+COPY --chmod=740 backend-base/launch_gunicorn.sh /usr/local/bin/mygunicorn
 
 EXPOSE $FLASK_PORT
 
@@ -66,8 +66,8 @@ EXPOSE $FLASK_PORT
 RUN echo 'export PS1="\\[\\033[38;5;11m\\]\\u\\[$(tput sgr0)\\]\\[\\033[38;5;15m\\]@\\h:\\[$(tput sgr0)\\]\\[\\033[38;5;6m\\][\\w]:\\[$(tput sgr0)\\]\\[\\033[38;5;15m\\] \\[$(tput sgr0)\\]"' >> /etc/bash.bashrc
 
 RUN mkdir $CODE_DIR
-COPY ./docker-entrypoint.sh /usr/local/bin/docker-entrypoint
-COPY ./docker-entrypoint-celery.sh /usr/local/bin/docker-entrypoint-celery
+COPY backend-base/docker-entrypoint.sh /usr/local/bin/docker-entrypoint
+COPY backend-base/docker-entrypoint-celery.sh /usr/local/bin/docker-entrypoint-celery
 
 WORKDIR $CODE_DIR
 ENTRYPOINT ["/usr/local/bin/dumb-init", "--"]
@@ -75,9 +75,10 @@ STOPSIGNAL SIGINT
 CMD ["docker-entrypoint", "rest"]
 
 # UTILITIES
-COPY --chmod=740 flask_migrate /usr/local/bin/flask_migrate
-COPY --chmod=740 reload-backend.sh /usr/local/bin/reload
-COPY --chmod=740 celery-healthcheck.sh /usr/local/bin/celery-healthcheck
+COPY --chmod=740 backend-base/flask_migrate /usr/local/bin/flask_migrate
+COPY --chmod=740 backend-base/reload-backend.sh /usr/local/bin/reload
+COPY --chmod=740 backend-base/celery-healthcheck.sh /usr/local/bin/celery-healthcheck
 
 RUN echo '/bin/bash /etc/banner.sh' >> /etc/bash.bashrc
-COPY banner.sh print_versions.sh /etc/
+COPY common/banner.sh /etc/banner.sh
+COPY backend-base/print_versions.sh /etc/print_versions.sh

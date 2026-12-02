@@ -5,8 +5,6 @@ FROM rapydo/backend:2.4
 
 USER root
 
-
-
 # This is the version installed on debian 10 with apt-get
 ENV PYTHON_VERSION="3.10"
 
