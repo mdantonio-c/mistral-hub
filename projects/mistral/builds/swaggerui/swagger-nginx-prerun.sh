@@ -12,7 +12,8 @@ if [[ "${APP_MODE}" == "test" ]]; then
 fi
 
 # We pass to envsubst the list of env variables, to only replace existing variables
-envsubst "$(env | cut -d= -f1 | sed -e 's/^/$/')" < /etc/nginx/swaggerui-${APP_MODE}.conf > /etc/nginx/nginx.conf
+NGINX_MODE="${SWAGGERUI_NGINX_MODE:-${APP_MODE}}"
+envsubst "$(env | cut -d= -f1 | sed -e 's/^/$/')" < /etc/nginx/swaggerui-${NGINX_MODE}.conf > /etc/nginx/nginx.conf
 
 if [[ ${APP_MODE} == "production" ]];
 then

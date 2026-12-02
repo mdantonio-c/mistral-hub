@@ -1,5 +1,28 @@
-# Placeholder for the private router, bastion access and gateway-specific
-# ports, TLS and forwarded-header configuration. Do not use this file to deploy.
+# Gateway deployment remains blocked until TLS, analytics and the full stack
+# have been integrated and validated. Do not use this file to deploy.
 x-meteohub-unimplemented: ${METEOHUB_INCOMPLETE_DEPLOYMENT:?Gateway deployment override is not implemented}
 
-services: {}
+services:
+  backend:
+    environment:
+      PROXIED_CONNECTION: "1"
+
+  router:
+    image: nginx:1.27-alpine
+    restart: always
+    ports:
+      - "${GATEWAY_BIND_IP:?GATEWAY_BIND_IP is required}:${GATEWAY_HTTP_PORT:-8080}:8080"
+    volumes:
+      - ./projects/mistral/nginx/gateway.conf:/etc/nginx/nginx.conf:ro
+      - ${METEO_DATA_DIR:?METEO_DATA_DIR is required}/grib_extraction:/nwp:ro
+      - ${METEO_DATA_DIR}/netcdf_extraction:/nwp/ww3:ro
+      - ${METEO_DATA_DIR}/MER:/nwp/shyfem:ro
+      - ${METEO_DATA_DIR}/seasonal:/nwp/SEASONAL:ro
+      - ${METEO_DATA_DIR}/subseasonal:/nwp/SUBSEASONAL:ro
+      - ${METEO_DATA_DIR}/catalog:/catalog:ro
+
+  swaggerui:
+    environment:
+      SWAGGERUI_NGINX_MODE: development
+    ports:
+      - "${GATEWAY_BIND_IP:?GATEWAY_BIND_IP is required}:${GATEWAY_SWAGGER_PORT:-7777}:8080"

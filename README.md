@@ -49,8 +49,13 @@ riutilizzare dati esistenti. La configurazione comune richiede inoltre
 committati. Il montaggio dei certificati è di sola lettura.
 
 Il solo isolamento dei dati non rende avviabile la topologia gateway: mancano
-ancora il router HTTP privato, Swagger dietro gateway, TLS AMQP, Matomo e
-logging, oltre alla configurazione del bastion e alle verifiche end-to-end.
+ancora TLS AMQP, Matomo e logging, oltre alla configurazione del bastion e alle
+verifiche end-to-end. È stata iniziata la configurazione del router HTTP privato
+in `projects/mistral/nginx/gateway.conf`; Swagger può utilizzare HTTP interno
+con URL delle specifiche pubblico HTTPS. **Non esporre questi servizi finché
+la configurazione non sarà completata e validata.** Il router presuppone che
+il bastion sovrascriva `Host`, `X-Forwarded-For` e `X-Forwarded-Proto`, e che
+nessun altro client possa accedere alle porte private.
 
 NiFi è opzionale e disponibile solo nell'override development. Per avviarlo:
 
